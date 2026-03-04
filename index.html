@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sel's Canteen</title>
+    <style>
+        :root {
+            --bg-color: #a8f0e0;
+            --primary-mint: #24f0c9;
+            --white: #ffffff;
+            --dark: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 375px;
+            text-align: center;
+        }
+
+        .header-box {
+            background: var(--white);
+            padding: 25px 15px;
+            border-radius: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .badge {
+            background-color: var(--primary-mint);
+            color: white;
+            padding: 12px 20px;
+            display: inline-block;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .nav-btn, .back-btn, .save-btn, .cancel-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 50px;
+            border: none;
+            background: var(--white);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+
+        .nav-btn:active { transform: scale(0.98); }
+        .save-btn { background: var(--primary-mint); color: white; }
+        .cancel-btn { background: #eee; color: #666; }
+
+        .info-form { text-align: left; margin: 20px 0; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            padding-left: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #000;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .menu-item {
+            background: var(--white);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #000;
+            font-weight: bold;
+        }
+
+        .delete-x { color: #ff4d4d; font-size: 1.2rem; cursor: pointer; padding: 0 5px; }
+        .hidden { display: none; }
+        h2 { margin: 20px 0; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <section id="home-screen" class="screen">
+            <div class="header-box">
+                <h1 class="badge">CANTEEN ORDERING SYSTEM</h1>
+            </div>
+            <h2 id="welcome-text">Welcome, Students</h2>
+            
+            <button class="nav-btn" onclick="showScreen('menu-screen')">
+                <span style="background: var(--primary-mint); color:white; padding: 2px 8px; border-radius:4px;">View Menu</span>
+            </button>
+            
+            <button class="nav-btn" onclick="showScreen('about-screen')">
+                <span style="background: var(--primary-mint); color:white; padding: 2px 8px; border-radius:4px;">About Us</span>
+            </button>
+            
+            <button class="nav-btn" style="color: #999;" disabled>Notifications</button>
+        </section>
+
+        <section id="menu-screen" class="screen hidden">
+            <div class="header-box">
+                <h1 class="badge">MENU</h1>
+            </div>
+            <div id="menu-list"></div>
+            <button class="nav-btn" onclick="showScreen('home-screen')">← Back</button>
+        </section>
+
+<section id="about-screen" class="screen hidden">
+            <div class="header-box">
+                <h1 class="badge">ABOUT US</h1>
+            </div>
+
+            <div class="info-form">
+                <div class="input-group">
+                    <label>Canteen Name:</label>
+                    <div class="static-info" id="display-name">Sel's Canteen</div>
+                </div>
+                <div class="input-group">
+                    <label>Location:</label>
+                    <div class="static-info" id="display-loc">PHINMA - University of Iloilo</div>
+                </div>
+                <div class="input-group">
+                    <label>Opening Hours:</label>
+                    <div class="static-info" id="display-hours">8:00 AM - 5:00 PM</div>
+                </div>
+            </div>
+
+            <button class="cancel-btn" onclick="showScreen('home-screen')">Back</button>
+        </section>
+
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function saveSettings() {
+            const canteenData = {
+                name: document.getElementById('edit-name').value,
+                location: document.getElementById('edit-loc').value,
+                hours: document.getElementById('edit-hours').value
+            };
+            localStorage.setItem('canteenSettings', JSON.stringify(canteenData));
+            updateWelcomeHeading(canteenData.name);
+            alert("Settings Saved!");
+            showScreen('home-screen');
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('canteenSettings');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('edit-name').value = data.name || "";
+                document.getElementById('edit-loc').value = data.location || "";
+                document.getElementById('edit-hours').value = data.hours || "";
+                updateWelcomeHeading(data.name);
+            }
+        }
+
+        function updateWelcomeHeading(name) {
+            const welcomeEl = document.getElementById('welcome-text');
+            welcomeEl.innerText = name ? `Welcome to ${name}` : "Welcome, Students";
+        }
+
+        const defaultMenu = [
+            { id: 1, name: "Spaghetti", price: "₱45" },
+            { id: 2, name: "Egg Sandwich", price: "₱25" }
+        ];
+
+        function loadMenu() {
+            let menuData = localStorage.getItem('canteenMenu');
+            if (!menuData) {
+                localStorage.setItem('canteenMenu', JSON.stringify(defaultMenu));
+                menuData = JSON.stringify(defaultMenu);
+            }
+            renderMenu(JSON.parse(menuData));
+        }
+
+        function renderMenu(items) {
+            const container = document.getElementById('menu-list');
+            container.innerHTML = "";
+            if (items.length === 0) {
+                container.innerHTML = `<div class="badge" style="width:80%; margin:20px 0;">NO MENU YET</div>`;
+                return;
+            }
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "menu-item";
+                itemDiv.innerHTML = `
+                    <span>${item.name} — ${item.price}</span>
+                    <span class="delete-x" onclick="deleteItem(${item.id})">×</span>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function deleteItem(id) {
+            let items = JSON.parse(localStorage.getItem('canteenMenu'));
+            items = items.filter(i => i.id !== id);
+            localStorage.setItem('canteenMenu', JSON.stringify(items));
+            renderMenu(items);
+        }
+
+        window.onload = () => {
+            loadSettings();
+            loadMenu();
+        };
+    </script>
+</body>
+</html>
